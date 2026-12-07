@@ -1,0 +1,7 @@
+check,result,error
+missing quote,REJECTED,quote: String should have at least 10 characters
+quote no letters,REJECTED,"quote: Value error, quote must contain at least one letter"
+bad business_key format,REJECTED,"business_key: Value error, business_key must be slug_hex16"
+api_id with wrong source,REJECTED,": Value error, api_id present but source is not dummyjson"
+quote == author,REJECTED,": Value error, quote text must differ from author name"
+status not 2xx,REJECTED,": Value error, status must be 2xx"

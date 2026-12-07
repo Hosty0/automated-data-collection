@@ -1,0 +1,338 @@
+{
+  "name": "Lab 6 — Quotes & Authors (existing JSONL, no scraping)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ad037730-b6d9-4dec-bb08-a1c455d7eaff",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "9c0e6c07-99b1-48c9-b8cd-fa9d1a3e078a",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/lab6/raw/quotes_html.jsonl",
+        "options": {}
+      },
+      "id": "012aa70f-f7fe-428d-8c24-d261787904c0",
+      "name": "Read existing HTML JSONL",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        240,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/lab6/raw/quotes_api.jsonl",
+        "options": {}
+      },
+      "id": "5a3ca77c-596c-4cc7-940b-a9393bb39772",
+      "name": "Read existing API JSONL",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        240,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const out=[];\nfor (let i=0;i<items.length;i++){ const b=await this.helpers.getBinaryDataBuffer(i,'data'); const lines=b.toString('utf8').split(/\\r?\\n/).filter(Boolean); for (const line of lines.slice(0,20)){ try { out.push({json:JSON.parse(line)}); } catch(e) {} } }\nreturn out;"
+      },
+      "id": "e80a326a-6fd4-4021-9dd0-dce51e25325a",
+      "name": "Parse HTML JSONL (20 rows)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const out=[];\nfor (let i=0;i<items.length;i++){ const b=await this.helpers.getBinaryDataBuffer(i,'data'); const lines=b.toString('utf8').split(/\\r?\\n/).filter(Boolean); for (const line of lines.slice(0,20)){ try { out.push({json:JSON.parse(line)}); } catch(e) {} } }\nreturn out;"
+      },
+      "id": "48e38d67-4c4e-499a-be36-40e5e1a22fd8",
+      "name": "Parse API JSONL (20 rows)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "options": {}
+      },
+      "id": "a9f85bc9-2437-44b3-b150-7bd01e6c9b26",
+      "name": "Merge existing datasets",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const norm = v => { if (v === null || v === undefined) return null; const s = String(v).normalize('NFKC').replace(/[\\u00a0\\u200b-\\u200d\\ufeff]/g,' ').replace(/\\s+/g,' ').trim(); return s || null; };\nconst seen = new Set(); const out=[];\nfor (const item of items) {\n const r=item.json; const quote=norm(r.quote); const author=norm(r.author);\n const slug=(author||'').toLocaleLowerCase('en').replace(/[^a-z0-9]+/g,'-').slice(0,40).replace(/^-|-$/g,'');\n let hash=''; if (quote && author) { const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(author.toLocaleLowerCase('en')+'|'+quote.toLocaleLowerCase('en'))); hash=[...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16); }\n const business_key=(slug && hash) ? `${slug}_${hash}` : null;\n const tags=[...new Set((Array.isArray(r.tags)?r.tags:[]).map(norm).filter(Boolean).map(t=>t.toLocaleLowerCase('en')))].sort();\n const collected_at=norm(r._collected_at)||new Date().toISOString();\n const row={business_key,quote,author,tags,author_birth_date:norm(r.author_birth_date),author_birth_location:norm(r.author_birth_location),author_bio:norm(r.author_bio),author_url:norm(r.author_url),source:norm(r._source),source_url:norm(r._source_url),parser_version:norm(r._parser_version),collected_at,api_id:r.api_id??null,source_page_url:norm(r.source_page_url),raw:r};\n const errors=[]; if(!quote) errors.push('missing_required:quote'); if(!author) errors.push('missing_required:author'); if(!business_key) errors.push('missing_required:business_key'); if(quote && quote.length<10) errors.push('quote_too_short'); if(quote && quote.length>2000) errors.push('quote_too_long'); if(author && author.length<2) errors.push('author_too_short');\n if(business_key && seen.has(business_key)) continue; if(business_key) seen.add(business_key);\n row.is_valid=errors.length===0; row.reject_reason=errors.join('; ')||null; out.push({json:row});\n}\nreturn out;"
+      },
+      "id": "98e419b3-26f1-4efd-b9f3-13d1cdf6c8f9",
+      "name": "Normalize, key, deduplicate, validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "68d194dd-9cfc-4dfb-acfa-4ec092498f27",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "46a3dda5-8a53-4d8d-836c-bdd52400c38c",
+      "name": "Valid record?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE IF NOT EXISTS quotes (business_key TEXT PRIMARY KEY, quote TEXT NOT NULL, author TEXT NOT NULL, tags_json JSONB NOT NULL DEFAULT '[]'::jsonb, author_birth_date TEXT, author_birth_location TEXT, author_bio TEXT, author_url TEXT, source TEXT NOT NULL, source_url TEXT, parser_version TEXT, collected_at TIMESTAMPTZ NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), api_id INTEGER, CHECK (length(quote)>=10), CHECK (length(author)>=2));\nCREATE INDEX IF NOT EXISTS idx_quotes_author ON quotes(author);\nCREATE INDEX IF NOT EXISTS idx_quotes_source ON quotes(source);\nCREATE TABLE IF NOT EXISTS tags (tag_id BIGSERIAL PRIMARY KEY, tag TEXT NOT NULL UNIQUE);\nCREATE TABLE IF NOT EXISTS quote_tags (business_key TEXT NOT NULL REFERENCES quotes(business_key) ON DELETE CASCADE, tag_id BIGINT NOT NULL REFERENCES tags(tag_id) ON DELETE CASCADE, PRIMARY KEY (business_key,tag_id));\nCREATE TABLE IF NOT EXISTS rejects (id BIGSERIAL PRIMARY KEY, payload_json JSONB NOT NULL, reason TEXT NOT NULL, step TEXT, rejected_at TIMESTAMPTZ NOT NULL DEFAULT NOW());",
+        "options": {}
+      },
+      "id": "7c283f66-4cc9-4ba1-92f7-152098af03e4",
+      "name": "Create PostgreSQL tables",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH upserted AS (\n INSERT INTO quotes (business_key,quote,author,tags_json,author_birth_date,author_birth_location,author_bio,author_url,source,source_url,parser_version,collected_at,api_id)\n VALUES ($1,$2,$3,$4::jsonb,$5,$6,$7,$8,$9,$10,$11,$12::timestamptz,$13)\n ON CONFLICT (business_key) DO UPDATE SET quote=EXCLUDED.quote, author=EXCLUDED.author, tags_json=EXCLUDED.tags_json, author_birth_date=EXCLUDED.author_birth_date, author_birth_location=EXCLUDED.author_birth_location, author_bio=EXCLUDED.author_bio, author_url=EXCLUDED.author_url, source=EXCLUDED.source, source_url=EXCLUDED.source_url, parser_version=EXCLUDED.parser_version, collected_at=EXCLUDED.collected_at, api_id=EXCLUDED.api_id, updated_at=NOW()\n WHERE (quotes.quote,quotes.author,quotes.tags_json,quotes.author_birth_date,quotes.author_birth_location,quotes.author_bio,quotes.author_url,quotes.source,quotes.source_url,quotes.parser_version,quotes.api_id) IS DISTINCT FROM (EXCLUDED.quote,EXCLUDED.author,EXCLUDED.tags_json,EXCLUDED.author_birth_date,EXCLUDED.author_birth_location,EXCLUDED.author_bio,EXCLUDED.author_url,EXCLUDED.source,EXCLUDED.source_url,EXCLUDED.parser_version,EXCLUDED.api_id)\n RETURNING business_key\n), deleted AS (\n DELETE FROM quote_tags WHERE business_key=$1 RETURNING business_key\n), upserted_tags AS (\n INSERT INTO tags(tag) SELECT jsonb_array_elements_text($4::jsonb)\n ON CONFLICT(tag) DO UPDATE SET tag=EXCLUDED.tag RETURNING tag_id,tag\n), linked AS (\n INSERT INTO quote_tags(business_key,tag_id)\n SELECT $1,ut.tag_id FROM upserted_tags ut CROSS JOIN (SELECT count(*) FROM deleted) d\n ON CONFLICT DO NOTHING RETURNING business_key\n)\nSELECT $1::text AS business_key;",
+        "options": {
+          "queryReplacement": "={{ [$json.business_key,$json.quote,$json.author,JSON.stringify($json.tags),$json.author_birth_date,$json.author_birth_location,$json.author_bio,$json.author_url,$json.source,$json.source_url,$json.parser_version,$json.collected_at,$json.api_id,$json.tags] }}"
+        }
+      },
+      "id": "55971a44-2bd3-4c31-b25f-4cf04664e39c",
+      "name": "Postgres UPSERT quote + tags",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO rejects(payload_json,reason,step) VALUES ($1::jsonb,$2,'No-code validation');",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.raw),$json.reject_reason] }}"
+        }
+      },
+      "id": "88b29c7e-d78b-4e62-b998-cc2124e86b43",
+      "name": "Postgres save reject",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create PostgreSQL tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Create PostgreSQL tables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read existing HTML JSONL": {
+      "main": [
+        [
+          {
+            "node": "Parse HTML JSONL (20 rows)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read existing API JSONL": {
+      "main": [
+        [
+          {
+            "node": "Parse API JSONL (20 rows)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse HTML JSONL (20 rows)": {
+      "main": [
+        [
+          {
+            "node": "Merge existing datasets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse API JSONL (20 rows)": {
+      "main": [
+        [
+          {
+            "node": "Merge existing datasets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge existing datasets": {
+      "main": [
+        [
+          {
+            "node": "Normalize, key, deduplicate, validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize, key, deduplicate, validate": {
+      "main": [
+        [
+          {
+            "node": "Valid record?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid record?": {
+      "main": [
+        [
+          {
+            "node": "Postgres UPSERT quote + tags",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Postgres save reject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create PostgreSQL tables": {
+      "main": [
+        [
+          {
+            "node": "Read existing HTML JSONL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read existing API JSONL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "785eaa59-15b3-43a2-b758-5a51860963ce",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

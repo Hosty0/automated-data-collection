@@ -1,0 +1,7 @@
+step,rows_before,rows_after,removed,changed,note
+1. Нормализация текста,426,426,0,1235,"NFKC, \xa0/zero-width, collapse spaces, tags lower+unique"
+2. Бизнес-ключ,426,426,0,0,key = slug(author) + sha256(author|quote)[:16]; URL tracking stripped
+3. Типизация,426,426,0,0,"nullable strings, api_id→Int64, dates left as text (site format)"
+4. Пропуски,426,415,11,0,обязательные quote/author/business_key → reject; optional → NULL
+5. Дубликаты,415,345,70,0,"по business_key, keep newest by _collected_at"
+6. Бизнес-правила,345,345,0,0,"≥5 rules: len(quote/author), letters, tags type, known source, key format"

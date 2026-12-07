@@ -1,0 +1,4 @@
+format,size_bytes,full_read_s,cols_read_s,date_type,leading_zero_kept
+CSV,59038,0.0043,0.0024,str,False
+JSONL,114455,0.0201,0.0098,str,False
+Parquet,31844,0.005,0.0025,"datetime64[us, UTC]",True
