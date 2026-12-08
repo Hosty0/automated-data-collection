@@ -1,0 +1,62 @@
+[
+  {
+    "requests": 13,
+    "codes": {
+      "200": 9,
+      "404": 2,
+      "500": 2
+    },
+    "error_rate": 0.3076923076923077,
+    "rate_block": 0.0,
+    "retries": 1,
+    "median_ms": 284.18929991312325,
+    "p95_ms": 680.1305999979377,
+    "traffic": 65913,
+    "not_modified": 0,
+    "activations": 1,
+    "records": 40,
+    "discarded": 7,
+    "duration": 26.094,
+    "mean_bytes": 5070.2307692307695
+  },
+  {
+    "requests": 12,
+    "codes": {
+      "200": 7,
+      "404": 2,
+      "500": 3
+    },
+    "error_rate": 0.4166666666666667,
+    "rate_block": 0.0,
+    "retries": 1,
+    "median_ms": 278.7918000249192,
+    "p95_ms": 801.3704000040889,
+    "traffic": 46065,
+    "not_modified": 0,
+    "activations": 1,
+    "records": 40,
+    "discarded": 4,
+    "duration": 26.107,
+    "mean_bytes": 3838.75
+  },
+  {
+    "requests": 13,
+    "codes": {
+      "200": 9,
+      "404": 2,
+      "500": 2
+    },
+    "error_rate": 0.3076923076923077,
+    "rate_block": 0.0,
+    "retries": 1,
+    "median_ms": 327.99339992925525,
+    "p95_ms": 798.3723999932408,
+    "traffic": 65913,
+    "not_modified": 0,
+    "activations": 1,
+    "records": 40,
+    "discarded": 7,
+    "duration": 26.127,
+    "mean_bytes": 5070.2307692307695
+  }
+]

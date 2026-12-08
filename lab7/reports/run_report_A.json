@@ -1,0 +1,24 @@
+{
+  "requests": 13,
+  "codes": {
+    "200": 9,
+    "404": 2,
+    "500": 2
+  },
+  "error_rate": 0.3076923076923077,
+  "rate_block": 0.0,
+  "retries": 0,
+  "median_ms": 182.59450001642108,
+  "p95_ms": 686.9008000940084,
+  "traffic": 65913,
+  "not_modified": 0,
+  "activations": 0,
+  "records": 40,
+  "discarded": 7,
+  "duration": 2.282,
+  "mean_bytes": 5070.2307692307695,
+  "alerts": [
+    "errors > 10%"
+  ],
+  "status": "red"
+}

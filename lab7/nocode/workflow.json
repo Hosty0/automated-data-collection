@@ -1,0 +1,309 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a4fd5b7b-c544-4b34-a767-b1fb93c4901b",
+      "name": "Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -580,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "1716f940-5cb3-4645-b512-f2e7305a8053",
+      "name": "Daily",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -580,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [1,2,3,4].map(page=>({json:{page,url:`https://quotes.toscrape.com/page/${page}/`}}));"
+      },
+      "id": "12051ad8-880f-42f0-8cd4-2b5795e0c278",
+      "name": "Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -360,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Lab7Educational/1.0 (contact: student@example.com)"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2500
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "e82b9eba-5a25-4a1a-9de6-693203407caa",
+      "name": "HTTP Quotes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -140,
+        80
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = [];\n\nfor (const item of $input.all()) {\n    const body = String(item.json.data ?? '');\n\n    // Проверка HTTP-статуса и признаков блокировки\n    if (\n        item.json.statusCode !== 200 ||\n        /captcha|access denied/i.test(body)\n    ) {\n        continue;\n    }\n\n    // Извлечение цитат из HTML\n    const pattern = /<span class=\"text\"[^>]*>([\\s\\S]*?)<\\/span>/g;\n\n    for (const match of body.matchAll(pattern)) {\n        records.push({\n            text: match[1].trim()\n        });\n    }\n}\n\n// Формирование итогового результата\nreturn [\n    {\n        json: {\n            count: records.length,\n            records: records,\n            ts: new Date().toISOString()\n        }\n    }\n];"
+      },
+      "id": "0101d339-f84e-409a-b1dc-17cb872f5760",
+      "name": "Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        100,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3e224e02-7441-477b-813c-575303f0d53c",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "75691bc9-87ef-4249-b6c3-812090005f3e",
+      "name": "At least 30",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "options": {
+          "fileName": "={{ \"quotes_\" + $execution.id + \".json\" }}"
+        }
+      },
+      "id": "e333e4a2-7522-4020-a514-278f1ea0f042",
+      "name": "JSON file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        540,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ \"C:/Users/Windows/Desktop/lab7_variant3/lab7_variant3/nocode/quotes.json\" }}",
+        "options": {}
+      },
+      "id": "cc02a371-e759-4acd-a05a-d686df30bf82",
+      "name": "Save JSON",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        760,
+        80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "student@example.com",
+        "toEmail": "student@example.com",
+        "subject": "Lab7: collection failure",
+        "emailFormat": "text",
+        "text": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "34067a0d-d12c-4288-a877-bc8127af4115",
+      "name": "Failure notification",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        540,
+        380
+      ],
+      "webhookId": "afe8b18b-0b26-409b-a523-29afd5a7f6b2",
+      "credentials": {
+        "smtp": {
+          "id": "i01TKNb4MpJvv2ZX",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual": {
+      "main": [
+        [
+          {
+            "node": "Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily": {
+      "main": [
+        [
+          {
+            "node": "Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pages": {
+      "main": [
+        [
+          {
+            "node": "HTTP Quotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Quotes": {
+      "main": [
+        [
+          {
+            "node": "Parse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse": {
+      "main": [
+        [
+          {
+            "node": "At least 30",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "At least 30": {
+      "main": [
+        [
+          {
+            "node": "JSON file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JSON file": {
+      "main": [
+        [
+          {
+            "node": "Save JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save JSON": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Failure notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d94e0c0a-184f-4bb7-bcf9-c0000b1ff27e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b60b44eabb8f6d34540eaaa34109e2fb4ff1bbd628dd69289f02de7a7ed14608"
+  },
+  "id": "VyA1712dZ79Subl4",
+  "tags": []
+}
