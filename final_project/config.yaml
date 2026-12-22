@@ -1,0 +1,17 @@
+html: https://www.scrapethissite.com/pages/forms/
+api: https://api.nhle.com/stats/rest/en/team
+club: https://api-web.nhle.com/v1/club-stats
+start_year: 2011
+end_year: 2011
+delay: 2
+retries: 2
+min_teams: 25
+min_players: 300
+min_coverage: 0.9
+max_reject_rate: 0.05
+max_error_rate: 0.1
+max_duplicates: 0.01
+max_volume_drop: 0.2
+max_html_pages: 100
+api_page_size: 100
+max_api_pages: 100

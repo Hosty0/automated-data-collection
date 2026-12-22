@@ -1,0 +1,3 @@
+{"event": "start", "time": "2026-12-16T08:37:37.284437+00:00", "run_id": "291cd177b7824f95948dd100cc109bd6", "mode": "incremental"}
+{"event": "incident", "time": "2026-12-16T08:37:37.285921+00:00", "run_id": "291cd177b7824f95948dd100cc109bd6", "reason": "Set PIPELINE_CONTACT to real email"}
+{"event": "finish", "time": "2026-12-16T08:37:37.286523+00:00", "run_id": "291cd177b7824f95948dd100cc109bd6", "status": "red"}

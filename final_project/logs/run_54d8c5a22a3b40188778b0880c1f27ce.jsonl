@@ -1,0 +1,7 @@
+{"event": "start", "time": "2026-12-16T08:26:14.546659+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "mode": "incremental"}
+{"event": "request", "time": "2026-12-16T08:26:15.085473+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "url": "https://httpbin.org/robots.txt", "status": 200, "attempt": 0, "ms": 536.7350000888109, "bytes": 30}
+{"event": "request", "time": "2026-12-16T08:26:17.513307+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "url": "https://httpbin.org/status/503", "status": 503, "attempt": 0, "ms": 181.27400008961558, "bytes": 0}
+{"event": "request", "time": "2026-12-16T08:26:19.983489+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "url": "https://httpbin.org/status/503", "status": 503, "attempt": 1, "ms": 171.08230013400316, "bytes": 0}
+{"event": "request", "time": "2026-12-16T08:26:22.607582+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "url": "https://httpbin.org/status/503", "status": 503, "attempt": 2, "ms": 202.73439958691597, "bytes": 0}
+{"event": "incident", "time": "2026-12-16T08:26:22.608099+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "reason": "Temporary failure: https://httpbin.org/status/503"}
+{"event": "finish", "time": "2026-12-16T08:26:22.608587+00:00", "run_id": "54d8c5a22a3b40188778b0880c1f27ce", "status": "red"}

@@ -1,0 +1,10 @@
+requests
+beautifulsoup4
+pydantic>=2
+pandas
+pyarrow
+PyYAML
+matplotlib
+jupyter
+fastapi
+uvicorn

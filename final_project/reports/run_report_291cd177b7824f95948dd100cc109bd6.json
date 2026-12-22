@@ -1,0 +1,21 @@
+{
+  "run_id": "291cd177b7824f95948dd100cc109bd6",
+  "requests": 0,
+  "codes": {},
+  "error_rate": 0.0,
+  "retries": 0,
+  "median_ms": 0,
+  "p95_ms": 0,
+  "traffic": 0,
+  "not_modified": 0,
+  "duration": 0.00271089980378747,
+  "status": "red",
+  "alerts": [
+    "Set PIPELINE_CONTACT to real email"
+  ],
+  "records": 0,
+  "discarded": 0,
+  "duplicates": 0,
+  "quality": {},
+  "db_counts": {}
+}

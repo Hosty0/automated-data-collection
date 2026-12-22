@@ -1,0 +1,24 @@
+{
+  "run_id": "54d8c5a22a3b40188778b0880c1f27ce",
+  "requests": 4,
+  "codes": {
+    "200": 1,
+    "503": 3
+  },
+  "error_rate": 0.75,
+  "retries": 2,
+  "median_ms": 192.00419983826578,
+  "p95_ms": 536.7350000888109,
+  "traffic": 30,
+  "not_modified": 0,
+  "duration": 8.06233449978754,
+  "status": "red",
+  "alerts": [
+    "Temporary failure: https://httpbin.org/status/503"
+  ],
+  "records": 0,
+  "discarded": 0,
+  "duplicates": 0,
+  "quality": {},
+  "db_counts": {}
+}

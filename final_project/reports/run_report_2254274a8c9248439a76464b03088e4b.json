@@ -1,0 +1,32 @@
+{
+  "run_id": "2254274a8c9248439a76464b03088e4b",
+  "requests": 57,
+  "codes": {
+    "200": 57
+  },
+  "error_rate": 0.0,
+  "retries": 0,
+  "median_ms": 408.48669968545437,
+  "p95_ms": 606.7991000600159,
+  "traffic": 1671936,
+  "not_modified": 0,
+  "duration": 140.16634419979528,
+  "status": "green",
+  "alerts": [],
+  "records": 964,
+  "discarded": 1,
+  "duplicates": 1,
+  "quality": {
+    "teams": 29,
+    "players": 935,
+    "coverage": 1.0,
+    "reject_rate": 0.0010351966873706005,
+    "duplicate_rate": 0.0010351966873706005,
+    "error_rate": 0.0,
+    "volume_drop": 0
+  },
+  "db_counts": {
+    "team_seasons": 29,
+    "player_seasons": 935
+  }
+}
